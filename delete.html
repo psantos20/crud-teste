@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CRUD — Excluir Registro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise"></div>
+
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">CRUD<em>lab</em></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-item"><span class="nav-icon">⬡</span><span>Dashboard</span></a></li>
+      <li><a href="list.html"  class="nav-item"><span class="nav-icon">≡</span><span>Listar</span></a></li>
+      <li><a href="create.html" class="nav-item"><span class="nav-icon">+</span><span>Criar</span></a></li>
+      <li><a href="edit.html"   class="nav-item"><span class="nav-icon">✎</span><span>Editar</span></a></li>
+      <li><a href="delete.html" class="nav-item active"><span class="nav-icon">⌫</span><span>Excluir</span></a></li>
+    </ul>
+    <div class="sidebar-footer">v 2.0</div>
+  </nav>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div class="header-left">
+        <p class="breadcrumb">Sistema / <strong>Excluir</strong></p>
+        <h1 class="page-title">Excluir <span class="accent" style="color:var(--accent3)">Registro</span></h1>
+      </div>
+      <a href="list.html" class="btn-secondary">← Voltar</a>
+    </header>
+
+    <div class="delete-layout">
+
+      <!-- Search Section -->
+      <div id="search-section">
+        <div class="form-card" style="max-width:480px;margin-bottom:24px">
+          <p style="color:var(--text-muted);margin-bottom:20px;font-size:14px">Digite o ID ou selecione um registro para excluir:</p>
+          <div class="form-group" style="margin-bottom:16px">
+            <label class="form-label">ID do Registro</label>
+            <input class="form-input" id="searchId" type="text" placeholder="Ex: R1ABC2DEF">
+          </div>
+          <button class="btn-danger" onclick="loadById()">⌫ Buscar para Excluir</button>
+
+          <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:20px">
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em">Ou selecione:</p>
+            <div id="quickList" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confirm Section -->
+      <div id="confirm-section" style="display:none">
+        <div class="delete-card">
+          <div class="delete-icon-wrap">⚠</div>
+          <h2 style="font-family:var(--font-display);font-size:22px;font-weight:800;margin-bottom:8px">Confirmar Exclusão</h2>
+          <p style="color:var(--text-muted);font-size:14px;margin-bottom:4px">
+            Esta ação é <strong style="color:var(--accent3)">permanente</strong> e não pode ser desfeita.
+          </p>
+
+          <div class="record-preview" id="recordPreview"></div>
+
+          <div class="confirm-input-wrap">
+            <label class="form-label" style="margin-bottom:8px;display:block">
+              Para confirmar, digite o nome do registro:
+            </label>
+            <input class="form-input" id="confirmInput" type="text" placeholder="Digite o nome exato…">
+            <p id="confirmHint" class="form-hint" style="margin-top:6px"></p>
+          </div>
+
+          <div class="form-actions" style="margin-top:28px">
+            <button class="btn-danger" id="deleteBtn" onclick="handleDelete()" disabled>⌫ Excluir Definitivamente</button>
+            <button class="btn-secondary" onclick="resetToSearch()">← Cancelar</button>
+          </div>
+        </div>
+
+        <div class="trash-log-card">
+          <div class="preview-title">Itens Excluídos</div>
+          <div id="trashLog" class="trash-log-body">
+            <p style="font-size:12px;color:var(--text-muted)">Nenhum item excluído ainda.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk Delete -->
+      <div class="bulk-card" id="bulkSection">
+        <div class="bulk-header">
+          <h3>Exclusão em Massa</h3>
+          <span class="bulk-warn">⚠ Use com cautela</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">
+          Excluir múltiplos registros por filtro de status ou categoria.
+        </p>
+        <div class="bulk-filters">
+          <select class="filter-select" id="bulkFilter">
+            <option value="">Selecione filtro…</option>
+            <option value="status:inativo">Status: Inativo</option>
+            <option value="status:pendente">Status: Pendente</option>
+            <option value="category:cliente">Categoria: Cliente</option>
+            <option value="category:fornecedor">Categoria: Fornecedor</option>
+          </select>
+          <button class="btn-danger" onclick="handleBulkDelete()" style="padding:12px 20px">⌫ Excluir Filtrados</button>
+        </div>
+        <p id="bulkCount" style="font-size:12px;color:var(--text-muted);margin-top:8px"></p>
+      </div>
+
+    </div>
+  </main>
+
+  <style>
+    .delete-layout { display: flex; flex-direction: column; gap: 24px; }
+    .confirm-input-wrap { margin-top: 20px; }
+    .trash-log-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 500px;
+    }
+    .preview-title { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); margin-bottom: 16px; }
+    .trash-log-body { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
+    .trash-item { font-size: 12px; padding: 8px 10px; background: rgba(240,77,138,.05); border: 1px solid rgba(240,77,138,.1); border-radius: var(--radius-sm); }
+    .trash-item strong { color: var(--accent3); display: block; }
+    .bulk-card {
+      background: var(--surface);
+      border: 1px solid rgba(240,77,138,.2);
+      border-radius: var(--radius);
+      padding: 28px;
+      max-width: 500px;
+    }
+    .bulk-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .bulk-header h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+    .bulk-warn { font-size: 12px; color: var(--accent3); }
+    .bulk-filters { display: flex; gap: 12px; }
+    .quick-record {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all var(--transition);
+    }
+    .quick-record:hover { border-color: var(--accent3); }
+    .quick-record-name { font-weight: 600; }
+    .quick-record-id { font-size: 11px; color: var(--text-muted); }
+    #deleteBtn:not(:disabled) { cursor: pointer; }
+    #deleteBtn:disabled { opacity: .4; cursor: not-allowed; }
+    #deleteBtn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(240,77,138,.35); }
+  </style>
+
+  <script src="app.js"></script>
+  <script>
+    let currentId = null;
+    let currentRecord = null;
+    const trashList = [];
+
+    function fillQuickList() {
+      const data = getAll();
+      const ql = document.getElementById('quickList');
+      if (data.length === 0) {
+        ql.innerHTML = '<p style="font-size:13px;color:var(--text-muted)">Nenhum registro para excluir.</p>';
+        return;
+      }
+      ql.innerHTML = data.slice(-10).reverse().map(r => `
+        <div class="quick-record" onclick="loadRecord('${r.id}')">
+          <div>
+            <div class="quick-record-name">${r.name}</div>
+            <div class="quick-record-id">${r.email}</div>
+          </div>
+          <span class="status ${r.status}" style="font-size:10px">${r.status}</span>
+        </div>`).join('');
+    }
+
+    function loadById() {
+      const id = document.getElementById('searchId').value.trim();
+      if (!id) { showToast('Digite um ID', 'error'); return; }
+      if (!getById(id)) { showToast('Registro não encontrado', 'error'); return; }
+      loadRecord(id);
+    }
+
+    function loadRecord(id) {
+      const r = getById(id);
+      if (!r) return;
+      currentId = id;
+      currentRecord = r;
+
+      document.getElementById('recordPreview').innerHTML = `
+        <div class="record-preview-row"><span>ID</span><span>${r.id}</span></div>
+        <div class="record-preview-row"><span>Nome</span><span><strong>${r.name}</strong></span></div>
+        <div class="record-preview-row"><span>Email</span><span>${r.email}</span></div>
+        <div class="record-preview-row"><span>Categoria</span><span><span class="tag">${r.category}</span></span></div>
+        <div class="record-preview-row"><span>Status</span><span><span class="status ${r.status}">${r.status}</span></span></div>
+        <div class="record-preview-row"><span>Criado em</span><span>${new Date(r.createdAt).toLocaleDateString('pt-BR')}</span></div>
+      `;
+
+      document.getElementById('confirmInput').value = '';
+      document.getElementById('deleteBtn').disabled = true;
+      document.getElementById('confirmHint').textContent = `Digite exatamente: "${r.name}"`;
+
+      document.getElementById('search-section').style.display = 'none';
+      document.getElementById('confirm-section').style.display = 'flex';
+      document.getElementById('confirm-section').style.flexDirection = 'column';
+      document.getElementById('confirm-section').style.gap = '20px';
+      document.getElementById('bulkSection').style.display = 'none';
+    }
+
+    document.addEventListener('input', e => {
+      if (e.target.id !== 'confirmInput') return;
+      const match = e.target.value.trim() === (currentRecord && currentRecord.name);
+      document.getElementById('deleteBtn').disabled = !match;
+    });
+
+    function handleDelete() {
+      remove(currentId);
+      trashList.unshift(currentRecord);
+      renderTrash();
+      showToast(`"${currentRecord.name}" excluído.`, 'error');
+      resetToSearch();
+    }
+
+    function renderTrash() {
+      const el = document.getElementById('trashLog');
+      el.innerHTML = trashList.slice(0, 8).map(r => `
+        <div class="trash-item">
+          <strong>${r.name}</strong>
+          ${r.email} — ${r.category}
+        </div>`).join('');
+    }
+
+    function resetToSearch() {
+      currentId = null;
+      currentRecord = null;
+      document.getElementById('search-section').style.display = 'block';
+      document.getElementById('confirm-section').style.display = 'none';
+      document.getElementById('bulkSection').style.display = 'block';
+      fillQuickList();
+    }
+
+    document.getElementById('bulkFilter').addEventListener('change', e => {
+      const v = e.target.value;
+      if (!v) { document.getElementById('bulkCount').textContent = ''; return; }
+      const [key, val] = v.split(':');
+      const count = getAll().filter(r => r[key] === val).length;
+      document.getElementById('bulkCount').textContent = `${count} registro(s) correspondem ao filtro.`;
+    });
+
+    function handleBulkDelete() {
+      const v = document.getElementById('bulkFilter').value;
+      if (!v) { showToast('Selecione um filtro', 'error'); return; }
+      const [key, val] = v.split(':');
+      const data = getAll();
+      const toDelete = data.filter(r => r[key] === val);
+      if (toDelete.length === 0) { showToast('Nenhum registro encontrado', 'info'); return; }
+      if (!confirm(`Excluir ${toDelete.length} registro(s)? Esta ação é permanente.`)) return;
+      toDelete.forEach(r => { trashList.unshift(r); remove(r.id); });
+      renderTrash();
+      showToast(`${toDelete.length} registro(s) excluído(s)`, 'error');
+      document.getElementById('bulkCount').textContent = '';
+      document.getElementById('bulkFilter').value = '';
+      fillQuickList();
+    }
+
+    // Init
+    const paramId = getParam('id');
+    fillQuickList();
+    if (paramId) loadRecord(paramId);
+  </script>
+</body>
+</html>

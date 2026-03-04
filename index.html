@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CRUD — Painel Principal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">CRUD<em>lab</em></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-item active" data-label="Dashboard">
+        <span class="nav-icon">⬡</span><span>Dashboard</span>
+      </a></li>
+      <li><a href="list.html" class="nav-item" data-label="Listar">
+        <span class="nav-icon">≡</span><span>Listar</span>
+      </a></li>
+      <li><a href="create.html" class="nav-item" data-label="Criar">
+        <span class="nav-icon">+</span><span>Criar</span>
+      </a></li>
+      <li><a href="edit.html" class="nav-item" data-label="Editar">
+        <span class="nav-icon">✎</span><span>Editar</span>
+      </a></li>
+      <li><a href="delete.html" class="nav-item" data-label="Excluir">
+        <span class="nav-icon">⌫</span><span>Excluir</span>
+      </a></li>
+    </ul>
+    <div class="sidebar-footer">v 2.0</div>
+  </nav>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div class="header-left">
+        <p class="breadcrumb">Sistema / <strong>Dashboard</strong></p>
+        <h1 class="page-title">Painel <span class="accent">Principal</span></h1>
+      </div>
+      <div class="header-right">
+        <div class="clock" id="clock">00:00:00</div>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card" style="--delay:0s">
+        <div class="stat-top">
+          <span class="stat-label">Total de Registros</span>
+          <span class="stat-icon">◈</span>
+        </div>
+        <div class="stat-number" id="total-count">0</div>
+        <div class="stat-bar"><div class="stat-fill" style="--pct:80%"></div></div>
+      </div>
+      <div class="stat-card" style="--delay:.1s">
+        <div class="stat-top">
+          <span class="stat-label">Criados Hoje</span>
+          <span class="stat-icon">✦</span>
+        </div>
+        <div class="stat-number" id="today-count">0</div>
+        <div class="stat-bar"><div class="stat-fill" style="--pct:40%"></div></div>
+      </div>
+      <div class="stat-card" style="--delay:.2s">
+        <div class="stat-top">
+          <span class="stat-label">Ativos</span>
+          <span class="stat-icon">◉</span>
+        </div>
+        <div class="stat-number" id="active-count">0</div>
+        <div class="stat-bar"><div class="stat-fill" style="--pct:65%"></div></div>
+      </div>
+      <div class="stat-card accent-card" style="--delay:.3s">
+        <div class="stat-top">
+          <span class="stat-label">Ações Rápidas</span>
+        </div>
+        <div class="quick-actions">
+          <a href="create.html" class="quick-btn">+ Novo</a>
+          <a href="list.html" class="quick-btn">Ver Todos</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="recent-section">
+      <div class="section-header">
+        <h2>Registros Recentes</h2>
+        <a href="list.html" class="see-all">Ver todos →</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nome</th>
+              <th>Email</th>
+              <th>Categoria</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="recent-tbody">
+            <tr class="empty-row">
+              <td colspan="6">
+                <div class="empty-state">
+                  <span class="empty-icon">◈</span>
+                  <p>Nenhum registro ainda.</p>
+                  <a href="create.html" class="btn-primary">Criar primeiro registro</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    // Clock
+    function tick() {
+      const now = new Date();
+      document.getElementById('clock').textContent =
+        now.toLocaleTimeString('pt-BR');
+    }
+    tick(); setInterval(tick, 1000);
+
+    // Stats
+    function updateStats() {
+      const data = JSON.parse(localStorage.getItem('crud_data') || '[]');
+      const today = new Date().toDateString();
+      document.getElementById('total-count').textContent = data.length;
+      document.getElementById('today-count').textContent =
+        data.filter(r => new Date(r.createdAt).toDateString() === today).length;
+      document.getElementById('active-count').textContent =
+        data.filter(r => r.status === 'ativo').length;
+
+      const tbody = document.getElementById('recent-tbody');
+      if (data.length === 0) return;
+      tbody.innerHTML = '';
+      data.slice(-5).reverse().forEach((r, i) => {
+        tbody.innerHTML += `
+          <tr style="--row-delay:${i * 0.07}s">
+            <td><span class="id-badge">${r.id}</span></td>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.email}</td>
+            <td><span class="tag">${r.category}</span></td>
+            <td><span class="status ${r.status}">${r.status}</span></td>
+            <td class="actions-cell">
+              <a href="edit.html?id=${r.id}" class="action-btn edit" title="Editar">✎</a>
+              <a href="delete.html?id=${r.id}" class="action-btn del" title="Excluir">⌫</a>
+            </td>
+          </tr>`;
+      });
+    }
+    updateStats();
+  </script>
+</body>
+</html>

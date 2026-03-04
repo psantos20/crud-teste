@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CRUD — Listar Registros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise"></div>
+
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">CRUD<em>lab</em></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-item" data-label="Dashboard"><span class="nav-icon">⬡</span><span>Dashboard</span></a></li>
+      <li><a href="list.html"  class="nav-item active"><span class="nav-icon">≡</span><span>Listar</span></a></li>
+      <li><a href="create.html" class="nav-item"><span class="nav-icon">+</span><span>Criar</span></a></li>
+      <li><a href="edit.html"   class="nav-item"><span class="nav-icon">✎</span><span>Editar</span></a></li>
+      <li><a href="delete.html" class="nav-item"><span class="nav-icon">⌫</span><span>Excluir</span></a></li>
+    </ul>
+    <div class="sidebar-footer">v 2.0</div>
+  </nav>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div class="header-left">
+        <p class="breadcrumb">Sistema / <strong>Listar</strong></p>
+        <h1 class="page-title">Todos os <span class="accent">Registros</span></h1>
+      </div>
+      <a href="create.html" class="btn-primary">+ Novo Registro</a>
+    </header>
+
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Buscar por nome, email ou categoria…">
+      </div>
+      <select class="filter-select" id="statusFilter">
+        <option value="">Todos os Status</option>
+        <option value="ativo">Ativo</option>
+        <option value="inativo">Inativo</option>
+        <option value="pendente">Pendente</option>
+      </select>
+      <select class="filter-select" id="categoryFilter">
+        <option value="">Todas Categorias</option>
+        <option value="cliente">Cliente</option>
+        <option value="fornecedor">Fornecedor</option>
+        <option value="parceiro">Parceiro</option>
+        <option value="funcionario">Funcionário</option>
+      </select>
+    </div>
+
+    <div class="list-meta" id="listMeta"></div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>Telefone</th>
+            <th>Categoria</th>
+            <th>Status</th>
+            <th>Criado em</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="list-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="pagination" class="pagination"></div>
+  </main>
+
+  <style>
+    .list-meta { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+    .pagination { display: flex; gap: 8px; margin-top: 24px; align-items: center; }
+    .page-btn {
+      width: 36px; height: 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 13px;
+      transition: all var(--transition);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .page-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .page-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
+    .sort-th { cursor: pointer; user-select: none; }
+    .sort-th:hover { color: var(--accent); }
+    .sort-arrow { margin-left: 4px; opacity: .4; }
+    .sort-arrow.active { opacity: 1; color: var(--accent); }
+  </style>
+
+  <script src="app.js"></script>
+  <script>
+    const PER_PAGE = 8;
+    let currentPage = 1;
+    let sortKey = 'createdAt';
+    let sortDir = 'desc';
+
+    function render() {
+      let data = getAll();
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const sf = document.getElementById('statusFilter').value;
+      const cf = document.getElementById('categoryFilter').value;
+
+      if (q) data = data.filter(r =>
+        r.name.toLowerCase().includes(q) ||
+        r.email.toLowerCase().includes(q) ||
+        r.category.toLowerCase().includes(q));
+      if (sf) data = data.filter(r => r.status === sf);
+      if (cf) data = data.filter(r => r.category === cf);
+
+      // Sort
+      data.sort((a, b) => {
+        let va = a[sortKey] || '', vb = b[sortKey] || '';
+        return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+      });
+
+      const total = data.length;
+      const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+      if (currentPage > pages) currentPage = pages;
+      const slice = data.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+
+      document.getElementById('listMeta').textContent =
+        `Mostrando ${slice.length} de ${total} registro${total !== 1 ? 's' : ''}`;
+
+      const tbody = document.getElementById('list-tbody');
+      if (slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8">
+          <div class="empty-state">
+            <span class="empty-icon">◈</span>
+            <p>Nenhum registro encontrado.</p>
+            <a href="create.html" class="btn-primary">+ Criar Registro</a>
+          </div></td></tr>`;
+      } else {
+        tbody.innerHTML = slice.map((r, i) => `
+          <tr style="--row-delay:${i * 0.05}s">
+            <td><span class="id-badge">${r.id}</span></td>
+            <td><strong>${r.name}</strong><br><span style="font-size:11px;color:var(--text-muted)">${r.phone || ''}</span></td>
+            <td>${r.email}</td>
+            <td>${r.phone || '—'}</td>
+            <td><span class="tag">${r.category}</span></td>
+            <td><span class="status ${r.status}">${r.status}</span></td>
+            <td style="font-size:12px;color:var(--text-muted)">${new Date(r.createdAt).toLocaleDateString('pt-BR')}</td>
+            <td>
+              <div class="actions-cell">
+                <a href="edit.html?id=${r.id}" class="action-btn edit" title="Editar">✎</a>
+                <a href="delete.html?id=${r.id}" class="action-btn del" title="Excluir">⌫</a>
+              </div>
+            </td>
+          </tr>`).join('');
+      }
+
+      // Pagination
+      const pag = document.getElementById('pagination');
+      pag.innerHTML = '';
+      for (let p = 1; p <= pages; p++) {
+        const btn = document.createElement('button');
+        btn.className = 'page-btn' + (p === currentPage ? ' active' : '');
+        btn.textContent = p;
+        btn.onclick = () => { currentPage = p; render(); };
+        pag.appendChild(btn);
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; render(); });
+    document.getElementById('statusFilter').addEventListener('change', () => { currentPage = 1; render(); });
+    document.getElementById('categoryFilter').addEventListener('change', () => { currentPage = 1; render(); });
+    render();
+  </script>
+</body>
+</html>

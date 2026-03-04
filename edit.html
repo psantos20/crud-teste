@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CRUD — Editar Registro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise"></div>
+
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">CRUD<em>lab</em></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-item"><span class="nav-icon">⬡</span><span>Dashboard</span></a></li>
+      <li><a href="list.html"  class="nav-item"><span class="nav-icon">≡</span><span>Listar</span></a></li>
+      <li><a href="create.html" class="nav-item"><span class="nav-icon">+</span><span>Criar</span></a></li>
+      <li><a href="edit.html"   class="nav-item active"><span class="nav-icon">✎</span><span>Editar</span></a></li>
+      <li><a href="delete.html" class="nav-item"><span class="nav-icon">⌫</span><span>Excluir</span></a></li>
+    </ul>
+    <div class="sidebar-footer">v 2.0</div>
+  </nav>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div class="header-left">
+        <p class="breadcrumb">Sistema / <strong>Editar</strong></p>
+        <h1 class="page-title">Editar <span class="accent">Registro</span></h1>
+      </div>
+      <a href="list.html" class="btn-secondary">← Voltar</a>
+    </header>
+
+    <!-- Search by ID when no param -->
+    <div id="search-section" class="search-section-wrap">
+      <div class="form-card" style="max-width:480px">
+        <p style="color:var(--text-muted);margin-bottom:20px;font-size:14px">Digite o ID do registro ou selecione abaixo:</p>
+        <div class="form-group" style="margin-bottom:16px">
+          <label class="form-label">ID do Registro</label>
+          <input class="form-input" id="searchId" type="text" placeholder="Ex: R1ABC2DEF">
+        </div>
+        <button class="btn-primary" onclick="loadById()">Buscar →</button>
+
+        <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:20px">
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em">Ou selecione um registro:</p>
+          <div id="quickList" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit form (hidden until record loaded) -->
+    <div id="edit-section" style="display:none">
+      <div class="edit-layout">
+        <div class="form-card">
+          <div class="edit-record-badge" id="editBadge"></div>
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label class="form-label">Nome Completo *</label>
+              <input class="form-input" id="e-name" type="text">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email *</label>
+              <input class="form-input" id="e-email" type="email">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Telefone</label>
+              <input class="form-input" id="e-phone" type="tel">
+            </div>
+            <div class="form-group">
+              <label class="form-label">CPF / CNPJ</label>
+              <input class="form-input" id="e-document" type="text">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Data de Nascimento</label>
+              <input class="form-input" id="e-birthdate" type="date">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Empresa</label>
+              <input class="form-input" id="e-company" type="text">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Categoria *</label>
+              <select class="form-select" id="e-category">
+                <option value="cliente">Cliente</option>
+                <option value="fornecedor">Fornecedor</option>
+                <option value="parceiro">Parceiro</option>
+                <option value="funcionario">Funcionário</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status *</label>
+              <select class="form-select" id="e-status">
+                <option value="ativo">Ativo</option>
+                <option value="inativo">Inativo</option>
+                <option value="pendente">Pendente</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Prioridade</label>
+              <select class="form-select" id="e-priority">
+                <option value="normal">Normal</option>
+                <option value="alta">Alta</option>
+                <option value="baixa">Baixa</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tags</label>
+              <input class="form-input" id="e-tags" type="text">
+            </div>
+            <div class="form-group">
+              <label class="form-label">CEP</label>
+              <input class="form-input" id="e-cep" type="text">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cidade</label>
+              <input class="form-input" id="e-city" type="text">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estado</label>
+              <select class="form-select" id="e-state">
+                <option value="">UF</option>
+                <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+                <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+                <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+                <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+                <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+                <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+                <option>SP</option><option>SE</option><option>TO</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Endereço</label>
+              <input class="form-input" id="e-address" type="text">
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Notas</label>
+              <textarea class="form-textarea" id="e-notes"></textarea>
+            </div>
+
+            <div class="form-actions full">
+              <button class="btn-primary" onclick="handleUpdate()">✓ Salvar Alterações</button>
+              <button class="btn-secondary" onclick="resetToSearch()">← Escolher outro</button>
+              <a href="list.html" class="btn-secondary">✕ Cancelar</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="change-log-card">
+          <div class="preview-title">Histórico</div>
+          <div id="changeLog" class="change-log-body"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <style>
+    .edit-layout { display: grid; grid-template-columns: 1fr 260px; gap: 24px; align-items: start; }
+    .edit-record-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-family: var(--font-display);
+      background: rgba(200,240,77,.1);
+      color: var(--accent);
+      border: 1px solid rgba(200,240,77,.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .change-log-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: sticky; top: 40px;
+    }
+    .preview-title { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); margin-bottom: 16px; }
+    .change-log-body { display: flex; flex-direction: column; gap: 10px; }
+    .change-log-item { font-size: 12px; border-left: 2px solid var(--border); padding-left: 10px; color: var(--text-muted); }
+    .change-log-item strong { display: block; color: var(--text); margin-bottom: 2px; }
+    .quick-record {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all var(--transition);
+    }
+    .quick-record:hover { border-color: var(--accent); }
+    .quick-record-name { font-weight: 600; }
+    .quick-record-id { font-size: 11px; color: var(--text-muted); }
+    @media (max-width: 900px) { .edit-layout { grid-template-columns: 1fr; } }
+  </style>
+
+  <script src="app.js"></script>
+  <script>
+    let currentId = null;
+    const changeLog = [];
+
+    function fillQuickList() {
+      const data = getAll();
+      const ql = document.getElementById('quickList');
+      if (data.length === 0) {
+        ql.innerHTML = '<p style="font-size:13px;color:var(--text-muted)">Nenhum registro criado ainda.</p>';
+        return;
+      }
+      ql.innerHTML = data.slice(-10).reverse().map(r => `
+        <div class="quick-record" onclick="loadRecord('${r.id}')">
+          <div>
+            <div class="quick-record-name">${r.name}</div>
+            <div class="quick-record-id">${r.email}</div>
+          </div>
+          <span class="id-badge">${r.id}</span>
+        </div>`).join('');
+    }
+
+    function loadById() {
+      const id = document.getElementById('searchId').value.trim();
+      if (!id) { showToast('Digite um ID', 'error'); return; }
+      if (!getById(id)) { showToast('Registro não encontrado', 'error'); return; }
+      loadRecord(id);
+    }
+
+    function loadRecord(id) {
+      const r = getById(id);
+      if (!r) return;
+      currentId = id;
+      document.getElementById('editBadge').textContent = `Editando: ${r.id}`;
+      const fields = ['name','email','phone','document','birthdate','company','category','status','priority','tags','cep','city','state','address','notes'];
+      fields.forEach(f => {
+        const el = document.getElementById('e-' + f);
+        if (el) el.value = r[f] || '';
+      });
+      changeLog.length = 0;
+      renderChangeLog();
+      document.getElementById('search-section').style.display = 'none';
+      document.getElementById('edit-section').style.display = 'block';
+    }
+
+    function renderChangeLog() {
+      const el = document.getElementById('changeLog');
+      if (changeLog.length === 0) {
+        el.innerHTML = '<p style="font-size:12px;color:var(--text-muted)">Nenhuma alteração ainda.</p>';
+        return;
+      }
+      el.innerHTML = changeLog.slice(-8).reverse().map(c =>
+        `<div class="change-log-item"><strong>${c.field}</strong>${c.old} → ${c.new}</div>`
+      ).join('');
+    }
+
+    function handleUpdate() {
+      const name = document.getElementById('e-name').value.trim();
+      const email = document.getElementById('e-email').value.trim();
+      if (!name || !email) { showToast('Nome e email são obrigatórios', 'error'); return; }
+
+      const old = getById(currentId);
+      const fields = ['name','email','phone','document','birthdate','company','category','status','priority','tags','cep','city','state','address','notes'];
+      const updated = {};
+      fields.forEach(f => {
+        const el = document.getElementById('e-' + f);
+        updated[f] = el ? el.value : '';
+        if (old[f] !== updated[f] && updated[f]) {
+          changeLog.push({ field: f, old: old[f] || '(vazio)', new: updated[f] });
+        }
+      });
+
+      update(currentId, updated);
+      renderChangeLog();
+      showToast('Registro atualizado!', 'success');
+    }
+
+    function resetToSearch() {
+      document.getElementById('search-section').style.display = 'block';
+      document.getElementById('edit-section').style.display = 'none';
+      currentId = null;
+    }
+
+    // Init
+    const paramId = getParam('id');
+    fillQuickList();
+    if (paramId) loadRecord(paramId);
+  </script>
+</body>
+</html>
